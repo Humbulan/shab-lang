@@ -1,0 +1,6 @@
+# leading comment
+let x = 1;   # trailing comment
+let y = -x;
+let z = x == y;
+let w = x != y;
+if (x <= y) { print 1; } else { print 0; }
