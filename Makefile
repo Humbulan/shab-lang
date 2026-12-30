@@ -1,8 +1,8 @@
-CC = clang
+CC ?= clang
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2
 TARGET = shabc
 SRC = $(wildcard src/*.c)
-PREFIX ?= /data/data/com.termux/files/usr
+PREFIX ?= /usr/local
 BINDIR = $(PREFIX)/bin
 
 .PHONY: all clean install
