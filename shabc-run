@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+if [ $# -lt 1 ]; then
+    echo "Usage: $0 FILE.shab" >&2
+    exit 2
+fi
+
+if ! command -v shab >/dev/null 2>&1; then
+    echo "error: shab (VM) not on PATH — install from Humbulan/shab-polyglot" >&2
+    exit 1
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+./shabc "$1" -o "$tmp/out.ir"
+shab "$tmp/out.ir" | grep -E '^r[0-9]+ =' || true
