@@ -1,0 +1,28 @@
+Program
+  LetStmt n
+    Num 5
+  LetStmt acc
+    Num 1
+  WhileStmt
+    BinOp >
+      Var n
+      Num 1
+    BlockStmt
+      AssignStmt acc
+        BinOp *
+          Var acc
+          Var n
+      AssignStmt n
+        BinOp -
+          Var n
+          Num 1
+  IfStmt
+    BinOp ==
+      Var acc
+      Num 120
+    BlockStmt
+      PrintStmt
+        Var acc
+    BlockStmt
+      PrintStmt
+        Num 0

@@ -1,0 +1,11 @@
+Program
+  LetStmt x
+    Num 6
+  LetStmt y
+    BinOp *
+      BinOp +
+        Var x
+        Num 4
+      Num 2
+  PrintStmt
+    Var y

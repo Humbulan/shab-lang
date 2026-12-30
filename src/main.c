@@ -3,6 +3,7 @@
 #include <string.h>
 #include "version.h"
 #include "lexer.h"
+#include "parser.h"
 
 static void print_version(void)
 {
@@ -62,24 +63,43 @@ static int read_file(const char *path, char **out_buf, size_t *out_len,
     return 1;
 }
 
-static int dump_tokens(const char *src, size_t len, const char *path)
+static Token *tokenize_all(const char *src, size_t len,
+                           size_t *out_count, const char *path)
 {
+    size_t cap = 32, count = 0;
+    Token *arr = malloc(cap * sizeof(Token));
+    if (!arr) return NULL;
     Lexer lx;
     lexer_init(&lx, src, len);
-
     for (;;) {
         Token t = lexer_next(&lx);
         if (t.kind == TOK_ERROR) {
             fprintf(stderr, "%s:%d:%d: error: %s\n",
                     path, t.line, t.col, lx.error);
-            return 1;
+            free(arr);
+            return NULL;
         }
-        printf("%d:%d  %-8s \"%.*s\"\n",
-               t.line, t.col, token_kind_name(t.kind),
-               (int)t.len, t.start);
+        if (count == cap) {
+            cap *= 2;
+            Token *n = realloc(arr, cap * sizeof(Token));
+            if (!n) { free(arr); return NULL; }
+            arr = n;
+        }
+        arr[count++] = t;
         if (t.kind == TOK_EOF) break;
     }
-    return 0;
+    *out_count = count;
+    return arr;
+}
+
+static void dump_tokens_array(Token *toks, size_t n)
+{
+    for (size_t i = 0; i < n; i++) {
+        Token *t = &toks[i];
+        printf("%d:%d  %-8s \"%.*s\"\n",
+               t->line, t->col, token_kind_name(t->kind),
+               (int)t->len, t->start);
+    }
 }
 
 int main(int argc, char **argv)
@@ -87,9 +107,7 @@ int main(int argc, char **argv)
     const char *program = argv[0];
     const char *input = NULL;
     const char *out_path = NULL;
-    int do_tokens = 0;
-    int do_ast = 0;
-    int do_check = 0;
+    int do_tokens = 0, do_ast = 0, do_check = 0;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--version") == 0) {
@@ -138,18 +156,42 @@ int main(int argc, char **argv)
     }
 
     int exit_code = 0;
+
     if (do_tokens) {
-        exit_code = dump_tokens(src, src_len, input);
+        size_t count = 0;
+        Token *toks = tokenize_all(src, src_len, &count, input);
+        if (!toks) {
+            exit_code = 1;
+        } else {
+            dump_tokens_array(toks, count);
+            free(toks);
+        }
     } else if (do_ast) {
-        fprintf(stderr, "Error: --dump-ast is not implemented yet.\n");
-        exit_code = 1;
+        size_t count = 0;
+        Token *toks = tokenize_all(src, src_len, &count, input);
+        if (!toks) {
+            exit_code = 1;
+        } else {
+            Parser p;
+            parser_init(&p, toks, count);
+            Program *prog = parser_parse(&p);
+            if (!prog) {
+                fprintf(stderr, "%s:%d:%d: error: %s\n",
+                        input, p.error_line, p.error_col, p.error);
+                exit_code = 1;
+            } else {
+                program_dump(prog, stdout);
+                program_free(prog);
+            }
+            free(toks);
+        }
     } else if (do_check) {
         fprintf(stderr, "Error: --check is not implemented yet.\n");
         exit_code = 1;
     } else {
         (void)out_path;
         fprintf(stderr, "Error: codegen is not implemented yet "
-                        "(use --dump-tokens to test the lexer).\n");
+                        "(use --dump-ast or --dump-tokens).\n");
         exit_code = 1;
     }
 

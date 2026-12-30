@@ -1,0 +1,25 @@
+Program
+  LetStmt a
+    BinOp +
+      Num 1
+      BinOp *
+        Num 2
+        Num 3
+  LetStmt b
+    BinOp *
+      BinOp +
+        Num 1
+        Num 2
+      Num 3
+  LetStmt c
+    BinOp -
+      BinOp -
+        Num 10
+        Num 3
+      Num 2
+  LetStmt d
+    BinOp /
+      BinOp /
+        Num 20
+        Num 4
+      Num 2

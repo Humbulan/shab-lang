@@ -1,0 +1,14 @@
+Program
+  LetStmt x
+    UnaryOp -
+      Num 5
+  LetStmt y
+    BinOp +
+      UnaryOp -
+        Var x
+      Num 3
+  LetStmt z
+    UnaryOp -
+      BinOp +
+        Num 1
+        Num 2
