@@ -4,6 +4,10 @@
 source to SHAB IR (`.ir`), which runs on the
 [shab-polyglot](https://github.com/Humbulan/shab-polyglot) virtual machine.
 
+## Try it in your browser
+
+[Live playground](https://humbulan.github.io/shab-lang/) — no install needed.
+
 ## Status
 
 **v0.1.0** — end-to-end pipeline working. Lexer, parser, semantic analyzer,
