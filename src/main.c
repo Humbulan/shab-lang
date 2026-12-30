@@ -4,6 +4,8 @@
 #include "version.h"
 #include "lexer.h"
 #include "parser.h"
+#include "sema.h"
+#include "emit.h"
 
 static void print_version(void)
 {
@@ -166,33 +168,71 @@ int main(int argc, char **argv)
             dump_tokens_array(toks, count);
             free(toks);
         }
-    } else if (do_ast) {
+    } else {
         size_t count = 0;
         Token *toks = tokenize_all(src, src_len, &count, input);
         if (!toks) {
-            exit_code = 1;
-        } else {
-            Parser p;
-            parser_init(&p, toks, count);
-            Program *prog = parser_parse(&p);
-            if (!prog) {
-                fprintf(stderr, "%s:%d:%d: error: %s\n",
-                        input, p.error_line, p.error_col, p.error);
-                exit_code = 1;
-            } else {
-                program_dump(prog, stdout);
-                program_free(prog);
-            }
-            free(toks);
+            free(src);
+            return 1;
         }
-    } else if (do_check) {
-        fprintf(stderr, "Error: --check is not implemented yet.\n");
-        exit_code = 1;
-    } else {
-        (void)out_path;
-        fprintf(stderr, "Error: codegen is not implemented yet "
-                        "(use --dump-ast or --dump-tokens).\n");
-        exit_code = 1;
+
+        Parser p;
+        parser_init(&p, toks, count);
+        Program *prog = parser_parse(&p);
+        if (!prog) {
+            fprintf(stderr, "%s:%d:%d: error: %s\n",
+                    input, p.error_line, p.error_col, p.error);
+            free(toks);
+            free(src);
+            return 1;
+        }
+
+        if (do_ast) {
+            program_dump(prog, stdout);
+            program_free(prog);
+            free(toks);
+            free(src);
+            return 0;
+        }
+
+        Sema sema;
+        if (!sema_check(prog, &sema)) {
+            fprintf(stderr, "%s:%d:%d: error: %s\n",
+                    input, sema.error_line, sema.error_col, sema.error);
+            program_free(prog);
+            free(toks);
+            free(src);
+            return 1;
+        }
+
+        if (do_check) {
+            program_free(prog);
+            free(toks);
+            free(src);
+            return 0;
+        }
+
+        FILE *outf = stdout;
+        if (out_path) {
+            outf = fopen(out_path, "w");
+            if (!outf) {
+                fprintf(stderr, "Error: cannot open '%s' for writing\n",
+                        out_path);
+                program_free(prog);
+                free(toks);
+                free(src);
+                return 1;
+            }
+        }
+
+        if (emit_program(prog, outf) != 0) {
+            fprintf(stderr, "Error: codegen failed\n");
+            exit_code = 1;
+        }
+
+        if (out_path) fclose(outf);
+        program_free(prog);
+        free(toks);
     }
 
     free(src);
