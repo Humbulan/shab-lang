@@ -51,6 +51,21 @@ Compile and run:
   `if` / `while`
 - Block-level lexical scope (single flat scope in v0.1.0)
 
+## Install
+
+Prebuilt binaries for Linux (amd64/arm64), macOS (amd64/arm64), and Windows:
+
+    curl -fsSL https://raw.githubusercontent.com/Humbulan/shab-lang/main/install.sh | sh
+
+Or download a tarball from
+[Releases](https://github.com/Humbulan/shab-lang/releases).
+
+The `shabc` compiler also needs the [shab VM](https://github.com/Humbulan/shab-polyglot)
+on your `PATH` for `shabc-run` to work.
+
+Termux / Android: the release binaries are glibc-linked and will not run
+under Termux's Bionic linker. Build from source (`pkg install -y clang && make`).
+
 ## Build
 
 Requires a C11 compiler. On Termux:

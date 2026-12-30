@@ -1,0 +1,73 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,     slug: linux-amd64 }
+          - { os: ubuntu-24.04-arm,  slug: linux-arm64 }
+          - { os: macos-13,          slug: darwin-amd64 }
+          - { os: macos-14,          slug: darwin-arm64 }
+          - { os: windows-latest,    slug: windows-amd64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: build
+        shell: bash
+        run: make
+
+      - name: package
+        shell: bash
+        run: |
+          mkdir -p dist
+          if [ "${{ matrix.slug }}" = "windows-amd64" ]; then
+            cp shabc.exe README.md LICENSE dist/ 2>/dev/null || cp shabc README.md LICENSE dist/
+            tar -czf "shab-${{ matrix.slug }}.tar.gz" -C dist .
+          else
+            cp shabc shabc-run README.md LICENSE dist/
+            tar -czf "shab-${{ matrix.slug }}.tar.gz" -C dist .
+          fi
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "shab-${{ matrix.slug }}.tar.gz" > "shab-${{ matrix.slug }}.tar.gz.sha256"
+          else
+            shasum -a 256 "shab-${{ matrix.slug }}.tar.gz" > "shab-${{ matrix.slug }}.tar.gz.sha256"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shab-${{ matrix.slug }}
+          path: |
+            shab-${{ matrix.slug }}.tar.gz
+            shab-${{ matrix.slug }}.tar.gz.sha256
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: flatten
+        run: |
+          mkdir -p release
+          find artifacts -type f -exec mv {} release/ \;
+          ls -lh release/
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/*
+            install.sh
+          generate_release_notes: true
