@@ -1,0 +1,4 @@
+shabc
+*.o
+*.ir
+*.tmp
