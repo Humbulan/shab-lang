@@ -12,7 +12,7 @@ typedef struct {
     int next_temp, label_counter, func_mode, local_next;
     FILE *out; int error; char cur_end[128];
 } Emitter;
-static int vf(Emitter*e,const char*n,size_t l){ for(size_t i=0;i<e->count;i++) if(e->lens[i]==l&&!memcmp(e->names[i],n,l)) return e->regs[i]; return -1; }
+static int vf(Emitter*e,const char*n,size_t l){ for(size_t i=e->count;i>0;i--) if(e->lens[i-1]==l&&!memcmp(e->names[i-1],n,l)) return e->regs[i-1]; return -1; }
 static int va(Emitter*e,const char*n,size_t l){ if(e->count>=MAX_VARS)return -1; int r; if(e->func_mode){ r=e->local_next++; if(r>127)return -1; } else { r=(int)e->count; } e->names[e->count]=n; e->lens[e->count]=l; e->regs[e->count]=r; e->count++; return r; }
 static int at(Emitter*e){ if(e->next_temp>=MAX_TEMPS){ e->error=1; return TEMP_BASE; } return TEMP_BASE+(e->next_temp++); }
 static void ft(Emitter*e){ if(e->next_temp>0)e->next_temp--; }
