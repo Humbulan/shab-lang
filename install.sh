@@ -81,3 +81,10 @@ esac
 echo
 echo "Next: install the VM (shab) from https://github.com/Humbulan/shab-polyglot"
 echo "Then:  shabc-run your.shab"
+
+if [ "$OS" = "darwin" ] && [ "$ARCH" = "arm64" ]; then
+  if ! curl -fsSL "$BASE_URL/shab-darwin-arm64.tar.gz" -o /dev/null 2>/dev/null; then
+    echo "darwin-arm64 v0.3.0 asset not published; falling back to darwin-amd64 (Rosetta 2)"
+    ARCH="amd64"
+  fi
+fi
