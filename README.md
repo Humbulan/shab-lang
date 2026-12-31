@@ -10,7 +10,7 @@ source to SHAB IR (`.ir`), which runs on the
 
 ## Status
 
-**v0.1.0** — end-to-end pipeline working. Lexer, parser, semantic analyzer,
+**v0.2.0** — functions, `return`, function calls, and string literals added. Lexer, parser, semantic analyzer,
 IR emitter, and a test suite that runs `.shab` → `.ir` → VM → expected
 output.
 
@@ -39,17 +39,21 @@ Compile and run:
 - Comparison operators `< > <= >= == !=` (in `if` / `while` conditions only)
 - `print` (integers only — writes `r255 = <value>`)
 - Comments: `#` to end of line
+- Function definitions: `func NAME(a, b) { ... }` with `return`
+- Function calls: `NAME(arg1, arg2)` — recursion supported
+- String literals in `print`: `print "hello";`
 - Diagnostics with `line:col` on every error
 - CLI: `-o`, `--check`, `--dump-tokens`, `--dump-ast`, `--version`, `--help`
 
-## Not in v0.1.0 (planned for v0.2+)
+## Not in v0.2.0 (planned for v0.3+)
 
-- Functions / recursion (needs `call` / `ret` in the VM)
-- Strings, arrays
+- Strings are print-only literals (`print "hi";`) — no string variables or
+  concatenation yet
+- Arrays
 - Floats, booleans as value types
-- Comparisons as values — `let x = a < b;` is rejected; use them only in
+- Comparisons as values — `let x = a < b;` is rejected; use only in
   `if` / `while`
-- Block-level lexical scope (single flat scope in v0.1.0)
+- Block-level lexical scope (flat global + flat per-function scopes)
 
 ## Install
 

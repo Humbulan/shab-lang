@@ -37,7 +37,7 @@ for src in t*.shab; do
         fail=$((fail+1))
         continue
     fi
-    actual=$("$SHAB_BIN" "$ir" 2>&1 | grep -E '^r[0-9]+ =' || true)
+    actual=$("$SHAB_BIN" "$ir" 2>&1 | grep -vE '^(Compile-time architecture:|Kernel system:|Kernel machine:|Execution complete:)' || true)
     if diff -u "$expected" <(printf '%s\n' "$actual"); then
         echo "PASS: $src"
         pass=$((pass+1))
