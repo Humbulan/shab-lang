@@ -16,14 +16,11 @@ output.
 
 ## Example
 
-    # factorial of 5
-    let n = 5;
-    let acc = 1;
-    while (n > 1) {
-        acc = acc * n;
-        n = n - 1;
+    func fact(n) {
+        if (n < 2) { return 1; }
+        return n * fact(n - 1);
     }
-    print acc;
+    print fact(5);
 
 Compile and run:
 
