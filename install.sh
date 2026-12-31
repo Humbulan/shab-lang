@@ -35,14 +35,6 @@ esac
 tarball="shab-${os_slug}-${arch_slug}.tar.gz"
 url="https://github.com/$REPO/releases/latest/download/$tarball"
 
-# darwin-arm64 not published yet — fall back to x86_64 which runs under Rosetta 2
-if [ "$os_slug" = "darwin" ] && [ "$arch_slug" = "arm64" ]; then
-    if ! curl -fsSLI "$url" >/dev/null 2>&1; then
-        echo "note: darwin-arm64 binary not available, using x86_64 (runs under Rosetta 2)"
-        tarball="shab-darwin-amd64.tar.gz"
-        url="https://github.com/$REPO/releases/latest/download/$tarball"
-    fi
-fi
 sha_url="$url.sha256"
 
 tmpdir=$(mktemp -d)
