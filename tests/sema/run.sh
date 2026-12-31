@@ -34,6 +34,7 @@ check_error() {
 check_error err_undefined.shab    "undefined variable"
 check_error err_redef.shab        "redefinition"
 check_error err_cmp_in_value.shab "comparison operators are only allowed"
+check_error err_block_out.shab   "undefined variable"
 
 echo "---"
 echo "$pass passed, $fail failed"

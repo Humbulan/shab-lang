@@ -10,7 +10,7 @@ source to SHAB IR (`.ir`), which runs on the
 
 ## Status
 
-**v0.2.0** — functions, `return`, function calls, and string literals added. Lexer, parser, semantic analyzer,
+**v0.3.0** — block-level lexical scope, string variables and concatenation, `len()` builtin, and 1D integer arrays added. Lexer, parser, semantic analyzer,
 IR emitter, and a test suite that runs `.shab` → `.ir` → VM → expected
 output.
 
@@ -39,18 +39,21 @@ Compile and run:
 - Function definitions: `func NAME(a, b) { ... }` with `return`
 - Function calls: `NAME(arg1, arg2)` — recursion supported
 - String literals in `print`: `print "hello";`
+- String variables and `+` concatenation: `let s = "hi" + "!"; print s;`
+- `len()` builtin for strings and arrays: `print len("hello");`
+- 1D integer arrays: `let a = [1, 2, 3]; a[0] = 9; print a[0];`
+- Block-level lexical scope: `{ let x = 1; }` — x is not visible outside
 - Diagnostics with `line:col` on every error
 - CLI: `-o`, `--check`, `--dump-tokens`, `--dump-ast`, `--version`, `--help`
 
-## Not in v0.2.0 (planned for v0.3+)
+## Not in v0.3.0 (planned for v0.4+)
 
-- Strings are print-only literals (`print "hi";`) — no string variables or
-  concatenation yet
-- Arrays
+- String arrays, arrays of arrays
+- Functions returning strings (functions return int only)
+- String arguments to functions (params are int only)
 - Floats, booleans as value types
 - Comparisons as values — `let x = a < b;` is rejected; use only in
   `if` / `while`
-- Block-level lexical scope (flat global + flat per-function scopes)
 
 ## Install
 

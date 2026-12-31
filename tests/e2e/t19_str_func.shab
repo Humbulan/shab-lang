@@ -1,0 +1,5 @@
+func double(x) { return x + x; }
+let n = double(3);
+print n;
+let s = "n=" + "6";
+print s;
