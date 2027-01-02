@@ -1,5 +1,5 @@
 import createShabcModule from './shabc.js';
-import createShabModule  from './shab.js';
+import createShabVmModule from './shab.js';
 
 const $src = document.getElementById('src');
 const $run = document.getElementById('run');
@@ -9,11 +9,12 @@ const $out = document.getElementById('output');
 async function compile(src) {
     let log = '';
     const mod = await createShabcModule({
+        noInitialRun: true,
         print:    (s) => { log += s + '\n'; },
         printErr: (s) => { log += s + '\n'; },
     });
     try {
-        mod.FS.mkdir('/work');
+        try { mod.FS.mkdir('/work'); } catch (_) {}
         mod.FS.writeFile('/work/in.shab', src);
         mod.callMain(['/work/in.shab', '-o', '/work/out.ir']);
     } catch (e) {
@@ -31,12 +32,13 @@ async function compile(src) {
 
 async function execute(ir) {
     let out = '';
-    const mod = await createShabModule({
+    const mod = await createShabVmModule({
+        noInitialRun: true,
         print:    (s) => { out += s + '\n'; },
         printErr: (s) => { out += s + '\n'; },
     });
     try {
-        mod.FS.mkdir('/work');
+        try { mod.FS.mkdir('/work'); } catch (_) {}
         mod.FS.writeFile('/work/out.ir', ir);
         mod.callMain(['/work/out.ir']);
     } catch (e) {
