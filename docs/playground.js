@@ -54,24 +54,20 @@ async function onClick() {
     $ir.textContent = '';
     $out.textContent = '';
     $out.classList.remove('err');
-
-    const c = await compile($src.value);
-    if (c.error) {
-        $out.textContent = c.error;
+    try {
+        const c = await compile($src.value);
+        if (c.error) { $out.textContent = c.error; $out.classList.add('err'); return; }
+        $ir.textContent = c.ir;
+        const r = await execute(c.ir);
+        if (r.error) { $out.textContent = r.error; $out.classList.add('err'); }
+        else         { $out.textContent = r.out || '(no output)'; }
+    } catch (e) {
+        $out.textContent = 'internal error: ' + (e && e.message || e);
         $out.classList.add('err');
+        console.error(e);
+    } finally {
         $run.disabled = false;
-        return;
     }
-    $ir.textContent = c.ir;
-
-    const r = await execute(c.ir);
-    if (r.error) {
-        $out.textContent = r.error;
-        $out.classList.add('err');
-    } else {
-        $out.textContent = r.out || '(no output)';
-    }
-    $run.disabled = false;
 }
 
 $run.addEventListener('click', onClick);
