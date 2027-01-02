@@ -1,3 +1,7 @@
+/* TODO(v0.3.2): emitter spills r64..r253 around every call site.
+ * fact(5) compiles to 1990 instructions; liveness-aware save/restore
+ * (or callee-saved FUNC_* frame convention) should reduce ~10x.
+ * Oracle: fact(5) instruction count. See docs/playground.js IR panel. */
 #include "emit.h"
 #include <stdio.h>
 #include <string.h>

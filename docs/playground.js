@@ -46,7 +46,23 @@ async function execute(ir) {
             return { error: 'shab internal error: ' + e };
         }
     }
+    out = out.split('\n')
+        .filter(line => !/^(Compile-time architecture|Kernel system|Kernel machine|Execution complete):/.test(line))
+        .join('\n');
     return { out };
+}
+
+
+function foldIR(ir) {
+    return ir
+        .replace(/(?:^push r\d+$\n?){3,}/gm, (m) => {
+            const nums = [...m.matchAll(/push r(\d+)/g)].map(x => +x[1]);
+            return `push r${Math.min(...nums)}..r${Math.max(...nums)}\n`;
+        })
+        .replace(/(?:^pop r\d+$\n?){3,}/gm, (m) => {
+            const nums = [...m.matchAll(/pop r(\d+)/g)].map(x => +x[1]);
+            return `pop r${nums[0]}..r${nums[nums.length-1]}\n`;
+        });
 }
 
 async function onClick() {
@@ -57,7 +73,7 @@ async function onClick() {
     try {
         const c = await compile($src.value);
         if (c.error) { $out.textContent = c.error; $out.classList.add('err'); return; }
-        $ir.textContent = c.ir;
+        $ir.textContent = foldIR(c.ir);
         const r = await execute(c.ir);
         if (r.error) { $out.textContent = r.error; $out.classList.add('err'); }
         else         { $out.textContent = r.out || '(no output)'; }
